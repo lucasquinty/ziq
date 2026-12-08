@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d1422">
+<title>'ziq</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=__V__">
+</head>
+<body>
+
+<div id="login-screen" hidden>
+  <form id="login-form">
+    <h1>'ziq</h1>
+    <p class="tagline">fin de musique</p>
+    <input type="password" id="password" placeholder="Mot de passe" required>
+    <button type="submit">Entrer</button>
+    <p id="login-error" class="error"></p>
+  </form>
+</div>
+
+<div id="user-screen" hidden>
+  <div id="user-box">
+    <h1>Qui es-tu ?</h1>
+    <div id="user-options"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div id="brand">
+      <span id="wordmark">'ziq</span>
+      <span class="tagline">fin de musique</span>
+    </div>
+    <div id="header-tools">
+      <input type="search" id="search" placeholder="Rechercher un titre, un artiste">
+      <select id="sort" aria-label="Trier">
+        <option value="manual">Ordre manuel</option>
+        <option value="title">Titre</option>
+        <option value="artist">Artiste</option>
+        <option value="duration">Durée</option>
+        <option value="added">Ajout récent</option>
+      </select>
+      <button type="button" id="open-download">+ Ajouter</button>
+      <button type="button" id="open-settings" title="Paramètres">Réglages</button>
+    </div>
+  </header>
+
+  <nav id="library-nav" aria-label="Bibliothèque"></nav>
+
+  <main>
+    <div id="active-jobs" hidden></div>
+    <div id="selection-bar" hidden></div>
+    <div id="library-head">
+      <p id="library-info"></p>
+      <button type="button" id="toggle-select">Sélectionner</button>
+    </div>
+    <ul id="tracks"></ul>
+    <div id="empty-state" hidden>
+      <p>La bibliothèque est vide.</p>
+    </div>
+  </main>
+
+  <footer id="player" class="idle">
+    <div id="now">
+      <div id="now-cover"></div>
+      <div id="now-meta">
+        <span id="now-title">Rien en lecture</span>
+        <span id="now-artist"></span>
+      </div>
+    </div>
+
+    <div id="player-center">
+      <div id="controls">
+        <button type="button" id="shuffle" title="Lecture aléatoire">Aléa</button>
+        <button type="button" id="prev" title="Précédent" aria-label="Précédent"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h2v12H2zM15 2v12L5 8z"/></svg></button>
+        <button type="button" id="play" class="primary" title="Lecture" aria-label="Lecture"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></button>
+        <button type="button" id="next" title="Suivant" aria-label="Suivant"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 2h2v12h-2zM1 2v12l10-6z"/></svg></button>
+        <button type="button" id="repeat" title="Répétition">Boucle</button>
+        <button type="button" id="open-queue" title="File d'attente">File</button>
+      </div>
+      <div id="seek-row">
+        <span id="cur-time">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position">
+        <span id="dur-time">0:00</span>
+      </div>
+    </div>
+
+    <div id="volume-row">
+      <span id="volume-icon">Vol</span>
+      <input type="range" id="volume" min="0" max="100" value="100" step="1" aria-label="Volume">
+    </div>
+  </footer>
+</div>
+
+<dialog id="download-dialog">
+  <button type="button" id="download-back" class="back-btn" aria-label="Retour">&#8592;</button>
+  <h2>Ajouter</h2>
+
+  <form id="download-form">
+    <label>Lien YouTube, Spotify ou Deezer
+      <input type="url" id="url" placeholder="vidéo YouTube, ou playlist ou album Spotify ou Deezer" required>
+    </label>
+
+    <label>Destination
+      <select id="destination">
+        <option value="none">Titres uniquement</option>
+        <option value="liked">Coups de cœur</option>
+        <option value="podcast">Podcasts</option>
+        <optgroup label="Mes playlists" id="destination-playlists" hidden></optgroup>
+        <option value="new">Nouvelle playlist</option>
+      </select>
+    </label>
+    <label id="new-playlist-label" hidden>Nom de la nouvelle playlist
+      <input type="text" id="new-playlist-name" maxlength="120" placeholder="Nom">
+    </label>
+    <p id="format-note" class="muted"></p>
+
+    <div class="dialog-actions">
+      <button type="submit">Télécharger</button>
+    </div>
+    <p id="download-error" class="error"></p>
+  </form>
+
+  <h3>En cours</h3>
+  <ul id="jobs"></ul>
+  <p id="health" class="error"></p>
+</dialog>
+
+<dialog id="playlist-dialog">
+  <button type="button" id="playlist-back" class="back-btn" aria-label="Retour">&#8592;</button>
+  <h2>Ajouter à une playlist</h2>
+  <p id="playlist-count" class="muted"></p>
+  <ul id="playlist-choices"></ul>
+
+  <form id="playlist-form">
+    <label>Nouvelle playlist
+      <input type="text" id="playlist-name" placeholder="Nom" maxlength="120" required>
+    </label>
+    <div class="dialog-actions">
+      <button type="submit">Créer et ajouter</button>
+    </div>
+    <p id="playlist-error" class="error"></p>
+  </form>
+</dialog>
+
+<dialog id="queue-dialog">
+  <button type="button" id="queue-back" class="back-btn" aria-label="Retour">&#8592;</button>
+  <h2>File d'attente</h2>
+  <p id="queue-info" class="muted"></p>
+  <ul id="queue-list"></ul>
+  <div class="dialog-actions">
+    <button type="button" id="queue-clear" class="danger">Vider la file</button>
+  </div>
+</dialog>
+
+<dialog id="list-dialog">
+  <button type="button" id="list-back" class="back-btn" aria-label="Retour">&#8592;</button>
+  <h2 id="list-title">Playlist</h2>
+
+  <form id="list-form">
+    <label>Nom
+      <input type="text" id="list-name" maxlength="120" required>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" id="list-delete" class="danger">Supprimer</button>
+      <button type="submit">Renommer</button>
+    </div>
+    <p id="list-error" class="error"></p>
+  </form>
+</dialog>
+
+<dialog id="edit-dialog">
+  <button type="button" id="edit-back" class="back-btn" aria-label="Retour">&#8592;</button>
+  <h2>Modifier la piste</h2>
+  <form id="edit-form">
+    <label>Titre
+      <input type="text" id="edit-title" maxlength="120" required>
+    </label>
+    <label>Artiste
+      <input type="text" id="edit-artist" maxlength="120">
+    </label>
+    <p id="edit-source" class="muted"></p>
+    <div class="dialog-actions">
+      <button type="submit" class="primary">Enregistrer</button>
+    </div>
+    <p id="edit-error" class="error"></p>
+  </form>
+</dialog>
+
+<dialog id="settings-dialog">
+  <button type="button" id="settings-back" class="back-btn" aria-label="Retour">&#8592;</button>
+  <h2>Paramètres</h2>
+
+  <h3>Format par défaut</h3>
+  <div id="format-choice">
+    <label class="format-option">
+      <input type="radio" name="default-format" value="source">
+      <span>
+        <b>Source, recommandé</b>
+        <span class="muted">Copie le flux d'origine sans le réencoder. Environ 3,8 Mo pour 4 minutes, soit presque deux fois plus léger que le MP3, et de meilleure qualité puisqu'il n'y a pas de seconde compression. AAC, lisible partout, iPhone compris.</span>
+      </span>
+    </label>
+    <label class="format-option">
+      <input type="radio" name="default-format" value="mp3">
+      <span>
+        <b>MP3, compressé</b>
+        <span class="muted">Environ 7 Mo pour 4 minutes, soit 1,8 Mo par minute. C'est le débit maximum que yt-dlp sait produire, autour de 245 kbit/s.</span>
+      </span>
+    </label>
+  </div>
+  <p class="muted">L'audio de YouTube est déjà compressé à la source, Source en est la copie exacte. Le MP3 ajoute une seconde compression : il ne sert que pour un appareil qui ne lit pas l'AAC, comme certains autoradios.</p>
+
+  <h3>Lecture</h3>
+  <label class="format-option">
+    <input type="checkbox" id="normalize">
+    <span>
+      <b>Égaliser le volume</b>
+      <span class="muted">Baisse les pistes enregistrées trop fort pour qu'elles sonnent comme les autres. Le fichier n'est jamais modifié, et une piste plus faible n'est pas montée.</span>
+    </span>
+  </label>
+
+  <h3>Outils</h3>
+  <p id="settings-health" class="muted"></p>
+  <p id="settings-ytdlp" class="muted"></p>
+  <p id="settings-orphans" class="muted"></p>
+  <div id="settings-maintenance"></div>
+
+  <p id="settings-session"></p>
+
+  <h3>Import Spotify et Deezer</h3>
+  <p id="settings-import" class="muted"></p>
+  <p class="muted">Ces deux services ne donnent jamais accès à leur audio, qui est protégé chez eux. Un import lit la liste des titres, puis cherche et télécharge chaque titre sur YouTube. Le résultat peut donc différer de la version d'origine.</p>
+</dialog>
+
+<audio id="audio" preload="metadata"></audio>
+<dialog id="ask-dialog">
+  <form method="dialog">
+    <p id="ask-text"></p>
+    <div class="dialog-actions">
+      <button value="no">Annuler</button>
+      <button value="yes" class="danger">Confirmer</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="row-menu" role="menu" hidden></div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="js/base.js?v=__V__"></script>
+<script src="js/bibliotheque.js?v=__V__"></script>
+<script src="js/ordre.js?v=__V__"></script>
+<script src="js/selection.js?v=__V__"></script>
+<script src="js/playlists.js?v=__V__"></script>
+<script src="js/lecteur.js?v=__V__"></script>
+<script src="js/telechargements.js?v=__V__"></script>
+<script src="js/parametres.js?v=__V__"></script>
+<script src="js/demarrage.js?v=__V__"></script>
+</body>
+</html>

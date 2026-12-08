@@ -1,0 +1,5 @@
+node_modules/
+data/
+.env
+yt-dlp.exe
+ffmpeg.exe
